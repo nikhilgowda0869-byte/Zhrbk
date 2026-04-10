@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: black;
+  color: white;
+  text-align: center;
+}
+
+.slide { display: none; }
+.active { display: block; }
+
+img {
+  width: 100%;
+  height: 75vh;
+  object-fit: contain;
+  background: black;
+}
+
+/* TEXT BUTTON */
+.text-btn {
+  margin: 15px;
+  padding: 15px;
+  background: #ff4d6d;
+  border-radius: 25px;
+  display: inline-block;
+  cursor: pointer;
+  min-height: 20px;
+}
+
+/* FORM FIX */
+#formBox {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  width: 100%;
+}
+
+textarea {
+  width: 80%;
+  height: 100px;
+  border-radius: 10px;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Slide 1 -->
+<div class="slide active">
+  <img src="tea.png">
+  <div class="text-btn type" data-text="Do you remember?" onclick="nextSlide()"></div>
+</div>
+
+<!-- Slide 2 -->
+<div class="slide">
+  <img src="tea.png">
+  <div class="text-btn type" data-text="But I remember" onclick="nextSlide()"></div>
+  <div class="text-btn type" data-text="It wasn't just tea" onclick="nextSlide()"></div>
+  <div class="text-btn type" data-text="It felt like care" onclick="nextSlide()"></div>
+</div>
+
+<!-- Slide 3 -->
+<div class="slide">
+  <img src="office.png">
+  <div class="text-btn type" data-text="Hi! Had breakfast?" onclick="nextSlide()"></div>
+</div>
+
+<!-- Slide 4 -->
+<div class="slide">
+  <img src="walking.png">
+  <div class="text-btn type" data-text="It meant a lot to me" onclick="nextSlide()"></div>
+</div>
+
+<!-- Slide 5 -->
+<div class="slide">
+  <img src="thinking.png">
+
+  <div class="text-btn type" 
+       data-text="If it feels the same for you <br> I would really like that" 
+       onclick="showForm()"></div>
+
+  <div id="formBox" style="display:none;">
+    <textarea placeholder="Write what you feel..."></textarea>
+    <br><br>
+    <div class="text-btn" onclick="submitForm()">Submit</div>
+  </div>
+</div>
+
+<script>
+let current = 0;
+let slides = document.getElementsByClassName("slide");
+
+/* NEXT SLIDE */
+function nextSlide() {
+  slides[current].classList.remove("active");
+  current++;
+  if (current >= slides.length) current = slides.length - 1;
+  slides[current].classList.add("active");
+
+  startTyping(slides[current]);
+}
+
+/* SHOW FORM */
+function showForm() {
+  document.getElementById("formBox").style.display = "block";
+}
+
+/* SUBMIT */
+function submitForm() {
+  let text = document.querySelector("textarea").value;
+
+  fetch("https://formspree.io/f/xbdpvgej", {
+    method: "POST",
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: text })
+  });
+
+  alert("Submitted ");
+}
+
+/* TYPE EFFECT */
+function typeEffect(element, text, speed = 30) {
+  element.innerHTML = "";
+  let i = 0;
+
+  function typing() {
+    if (i < text.length) {
+
+      if (text.substring(i, i+4) === "<br>") {
+        element.innerHTML += "<br>";
+        i += 4;
+      } else {
+        element.innerHTML += text.charAt(i);
+        i++;
+      }
+
+      setTimeout(typing, speed);
+    }
+  }
+
+  typing();
+}
+
+/* START TYPING */
+function startTyping(slide) {
+  let elements = slide.querySelectorAll(".type");
+
+  elements.forEach(el => {
+    let text = el.getAttribute("data-text");
+    typeEffect(el, text);
+  });
+}
+
+/* INITIAL LOAD */
+startTyping(slides[0]);
+</script>
+
+</body>
+</html>
